@@ -1,5 +1,6 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fmtMoney, fmtPct, MONEY_UNIT } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 // Categorical order validated for colour-vision deficiency (blue, orange, aqua, yellow, magenta);
 // anything beyond five slices folds into a neutral "Khác".
@@ -103,11 +104,14 @@ export function SalesDonut({ rows }: { rows: { name: string; revenue: number }[]
 }
 
 /** Revenue vs profit per period bucket (day or month); one shared money axis. */
-export function ProfitChart({ data, labelPrefix }: { data: { label: string; revenue: number; profit: number }[]; labelPrefix: string }) {
+export function ProfitChart({ data, labelPrefix, onSelect }: {
+  data: { label: string; revenue: number; profit: number }[]; labelPrefix: string; onSelect?: (index: number) => void;
+}) {
   return (
-    <div className="h-[240px] w-full sm:h-[280px]">
+    <div className={cn("h-[240px] w-full sm:h-[280px]", onSelect && "cursor-pointer")}>
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={2}>
+      <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={2}
+        onClick={(s) => { if (onSelect && s?.activeTooltipIndex != null) onSelect(s.activeTooltipIndex); }}>
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: GRID }} interval="preserveStartEnd" minTickGap={14} />
         <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} tickFormatter={compact} />
