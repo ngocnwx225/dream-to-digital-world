@@ -167,16 +167,14 @@
   @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 
+/* Receipt for an 80mm thermal roll; printReceipt() sets the page size to the receipt's length. */
 @media print {
   body * { visibility: hidden !important; }
   [data-print-bill], [data-print-bill] * { visibility: visible !important; }
   [data-print-bill] {
     display: block !important;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    padding: 24px;
-    background: var(--background);
-    color: var(--foreground);
+    position: fixed;
+    top: 0;
+    left: 0;
   }
 }

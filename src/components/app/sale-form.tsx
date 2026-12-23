@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import { amountFromUnit, parseDecimal, round3, toInputString } from "@/lib/calc"
 import { errMsg, fmtMoney, fmtNum, MONEY_UNIT, todayISO } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CurrencyInput, Field, QuantityInput } from "./inputs";
+import { InvoiceBill, printReceipt } from "./invoice-bill";
 import { CustomerSelector, ProductSelector } from "./selectors";
 import { Card, CellLabel, FormActions, lineHead, lineRemove, lineRow, th } from "./shared";
 
@@ -153,6 +154,18 @@ export function SaleForm({ id, code, defaults }: {
     await invalidate();
     await navigate({ to: "/sales/$id", params: { id: data ?? id! } });
   });
+
+  // Provisional invoice from what is typed so far; nothing is saved.
+  const draft = form.watch();
+  const draftCustomer = draft.mode === "guest" ? "" : draft.name.trim() || customers.find((c) => c.id === draft.customer_id)?.name || "";
+  const draftLines = items.filter((l) => l.product_id).map((l, i) => {
+    const p = products.find((x) => x.id === l.product_id);
+    return { key: String(i), name: p?.name ?? "", code: p?.code, quantity: parseDecimal(l.quantity) ?? 0, unit_price: parseDecimal(l.unit_price) ?? 0, amount: lineTotal(l) };
+  });
+  const printDraft = () => {
+    if (!draftLines.length) return void toast.error("Chưa có sản phẩm để in");
+    printReceipt();
+  };
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
@@ -319,10 +332,14 @@ export function SaleForm({ id, code, defaults }: {
 
       <FormActions>
         <Button type="button" variant="outline" onClick={() => window.history.back()}>Hủy</Button>
+        <Button type="button" variant="outline" onClick={printDraft}><Printer className="h-4 w-4" />In hóa đơn tạm</Button>
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}{id ? "Lưu thay đổi" : "Hoàn tất bán hàng"}
+          {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}{id ? "Lưu thay đổi" : "Hoàn tất"}
         </Button>
       </FormActions>
+      <InvoiceBill code={code ? `${code} (tạm tính)` : "Tạm tính – chưa lưu"} date={draft.order_date} customer={draftCustomer}
+        phone={draft.phone} plate={draft.plate.toUpperCase()} vehicleName={draft.vehicle_name} note={draft.note}
+        lines={draftLines} totalAmount={totalAmount} surcharge={surcharge} />
     </form>
   );
 }
