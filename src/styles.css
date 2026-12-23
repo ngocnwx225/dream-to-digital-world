@@ -169,12 +169,7 @@
 
 /* Receipt for an 80mm thermal roll; printReceipt() sets the page size to the receipt's length. */
 @media print {
-  body * { visibility: hidden !important; }
-  [data-print-bill], [data-print-bill] * { visibility: visible !important; }
-  [data-print-bill] {
-    display: block !important;
-    position: fixed;
-    top: 0;
-    left: 0;
-  }
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; min-height: 0 !important; height: auto !important; }
+  body > *:not([data-print-bill]) { display: none !important; }
+  [data-print-bill] { display: block !important; }
 }

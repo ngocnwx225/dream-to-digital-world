@@ -1,4 +1,8 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useBrand } from "@/lib/brand";
+
+const SHOP_PHONES = "ĐT: 0913 884 827 – 0899 911 245";
 import { round3 } from "@/lib/calc";
 import { fmtDate, fmtDateTime, fmtMoney, fmtNum, MONEY_UNIT } from "@/lib/format";
 
@@ -14,11 +18,17 @@ export function InvoiceBill({ code, date, customer, phone, plate, vehicleName, n
 }) {
   const brand = useBrand();
   const totalQty = round3(lines.reduce((s, l) => s + l.quantity, 0));
-  return (
-    <section data-print-bill className="hidden w-[80mm] bg-white px-[4mm] pt-[4mm] pb-[6mm] text-[12px] leading-snug text-black">
+  // Rendered straight under <body> so printing can drop the whole app (display:none) and
+  // leave only the receipt: one page, no blank pages from the hidden app layout.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  return createPortal(
+    <section data-print-bill className="hidden w-[80mm] bg-white px-[4mm] pt-[3mm] pb-[6mm] text-[12px] leading-snug text-black">
       <header className="text-center">
         <p className="text-[16px] font-bold uppercase">{brand.name}</p>
         {brand.subtitle && <p>{brand.subtitle}</p>}
+        <p className="mt-0.5 font-medium">{SHOP_PHONES}</p>
       </header>
       <Sep />
       <p className="text-center text-[14px] font-bold">HÓA ĐƠN BÁN HÀNG</p>
@@ -63,7 +73,8 @@ export function InvoiceBill({ code, date, customer, phone, plate, vehicleName, n
         <p className="font-semibold">Cảm ơn quý khách!</p>
         <p>Hẹn gặp lại</p>
       </footer>
-    </section>
+    </section>,
+    document.body,
   );
 }
 
@@ -75,7 +86,8 @@ export function printReceipt() {
   const bill = document.querySelector<HTMLElement>("[data-print-bill]");
   if (!bill) return window.print();
   bill.style.cssText = "display:block;position:fixed;left:-10000px;top:0";
-  const heightMm = Math.ceil((bill.offsetHeight * 25.4) / 96) + 2;
+  // A few mm of slack so rounding never pushes the last line onto a second page.
+  const heightMm = Math.ceil((bill.offsetHeight * 25.4) / 96) + 4;
   bill.style.cssText = "";
   const page = document.createElement("style");
   page.textContent = `@page { size: 80mm ${heightMm}mm; margin: 0; }`;
