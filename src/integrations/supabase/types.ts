@@ -24,6 +24,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -56,6 +57,7 @@ export type Database = {
           updated_at: string
           vehicle_name: string | null
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -92,6 +94,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           avg_cost?: number
           created_at?: string
@@ -140,6 +143,7 @@ export type Database = {
           unit_cost: number | null
           value_after: number
         }
+        ComputedFields: never
         Insert: {
           avg_cost_after: number
           created_at?: string
@@ -191,6 +195,7 @@ export type Database = {
           unit_cost: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -234,6 +239,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -268,6 +274,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -294,6 +301,7 @@ export type Database = {
           receipt_id: string
           unit_cost: number
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -342,6 +350,7 @@ export type Database = {
           total_qty: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cancel_reason?: string | null
           code?: string
@@ -380,6 +389,7 @@ export type Database = {
           unit_cost: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           amount: number
           cost_amount?: number
@@ -442,6 +452,7 @@ export type Database = {
           vehicle_count: number | null
           vehicle_name: string | null
         }
+        ComputedFields: never
         Insert: {
           cancel_reason?: string | null
           code?: string
@@ -508,6 +519,7 @@ export type Database = {
           store_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand_color?: string | null
           brand_subtitle?: string | null
@@ -538,6 +550,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -563,11 +576,7 @@ export type Database = {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
       }
-      delete_sale: {
-        Args: { p_id: string }
-        Returns: undefined
-      }
-      ensure_owner: { Args: never; Returns: undefined }
+      ensure_owner: { Args: Record<PropertyKey, never>; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -575,10 +584,13 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_owner: { Args: never; Returns: boolean }
-      owner_exists: { Args: never; Returns: boolean }
+      is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      owner_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       recalc_product: { Args: { p_product: string }; Returns: undefined }
-      refresh_sales_totals: { Args: never; Returns: undefined }
+      refresh_sales_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       save_opening_balance: {
         Args: {
           p_amount: number
