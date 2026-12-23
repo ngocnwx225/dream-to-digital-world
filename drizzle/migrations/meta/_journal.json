@@ -36,6 +36,13 @@
       "when": 1798038000000,
       "tag": "0004_delete_sale",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798040720222,
+      "tag": "0005_fix_delete_sale_function",
+      "breakpoints": true
     }
   ]
 }
