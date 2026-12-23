@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Ban, Pencil, Printer } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Ban, Pencil, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, EmptyState, LoadingSkeleton, PageHeader, ReasonDialog, StatusBadge, TableWrap, td, th, theadRow, trHover } from "@/components/app/shared";
+import { Card, ConfirmDialog, EmptyState, LoadingSkeleton, PageHeader, ReasonDialog, StatusBadge, TableWrap, td, th, theadRow, trHover } from "@/components/app/shared";
 import { supabase } from "@/integrations/supabase/client";
 import { useInvalidateAll, useSaleOrder } from "@/lib/data";
 import { profitAfterConsumables, round3 } from "@/lib/calc";
@@ -22,6 +22,8 @@ function SaleDetailPage() {
   const invalidate = useInvalidateAll();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [pending, setPending] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const navigate = useNavigate();
 
   if (isLoading) return <Card><LoadingSkeleton rows={6} /></Card>;
   if (!o) return <Card><EmptyState title="Không tìm thấy đơn bán" action={<Button asChild variant="outline"><Link to="/sales">Về danh sách</Link></Button>} /></Card>;
@@ -34,6 +36,16 @@ function SaleDetailPage() {
     toast.success("Đã hủy đơn bán");
     setCancelOpen(false);
     void invalidate();
+  };
+
+  const remove = async () => {
+    setPending(true);
+    const { error } = await supabase.rpc("delete_sale", { p_id: id });
+    setPending(false);
+    if (error) return void toast.error(errMsg(error));
+    toast.success(`Đã xóa đơn bán ${o.code}`);
+    void invalidate();
+    void navigate({ to: "/sales" });
   };
 
   // Consumables are an order-level cost: subtracted once here, never spread over the lines.
@@ -52,6 +64,7 @@ function SaleDetailPage() {
             <Button variant="outline" asChild><Link to="/sales/edit/$id" params={{ id }}><Pencil className="h-4 w-4" />Sửa</Link></Button>
             <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setCancelOpen(true)}><Ban className="h-4 w-4" />Hủy đơn</Button>
           </>}
+          <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}><Trash2 className="h-4 w-4" />Xóa đơn</Button>
         </>} />
 
       {o.status === "cancelled" && (
@@ -115,6 +128,10 @@ function SaleDetailPage() {
       <ReasonDialog open={cancelOpen} onOpenChange={setCancelOpen} pending={pending} onConfirm={(x) => void cancel(x)}
         title={`Hủy đơn bán ${o.code}`}
         description="Hàng sẽ được hoàn lại kho; doanh thu, giá vốn và lợi nhuận sẽ được tính lại. Đơn đã hủy vẫn được lưu trong lịch sử." />
+      <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} pending={pending} destructive
+        confirmLabel="Xóa vĩnh viễn" onConfirm={() => void remove()}
+        title={`Xóa đơn bán ${o.code}?`}
+        description="Dùng khi tạo nhầm đơn. Đơn sẽ bị xóa hẳn, không còn trong lịch sử; hàng được hoàn lại kho và doanh thu, lợi nhuận được tính lại. Không thể hoàn tác." />
       </div>
       <InvoiceBill code={o.code} date={o.order_date} customer={o.customer_name} phone={o.phone} plate={o.plate}
         vehicleName={o.vehicle_name} note={o.note} totalAmount={o.total_amount} surcharge={o.surcharge}

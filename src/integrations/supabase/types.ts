@@ -563,6 +563,10 @@ export type Database = {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
       }
+      delete_sale: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
       ensure_owner: { Args: never; Returns: undefined }
       has_role: {
         Args: {

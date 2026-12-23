@@ -29,6 +29,13 @@
       "when": 1795156460368,
       "tag": "0003_sale_order_surcharge",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798038000000,
+      "tag": "0004_delete_sale",
+      "breakpoints": true
     }
   ]
 }

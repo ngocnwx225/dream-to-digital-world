@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Ban, Eye, MoreHorizontal, Pencil, Plus } from "lucide-react";
+import { Ban, Eye, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Card, DataTable, EmptyState, ReasonDialog, StatusBadge, type Column } from "@/components/app/shared";
+import { Card, ConfirmDialog, DataTable, EmptyState, ReasonDialog, StatusBadge, type Column } from "@/components/app/shared";
 import { CustomerDetailSheet } from "@/components/app/customer-detail-sheet";
 import { CustomerFormDialog } from "@/components/app/customer-form-dialog";
 import { CustomerListSection } from "@/components/app/customer-list";
@@ -32,6 +32,7 @@ function SalesPage() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
   const [cancelling, setCancelling] = useState<SaleOrderListRow | null>(null);
+  const [deleting, setDeleting] = useState<SaleOrderListRow | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<Customer | "new" | null>(null);
   const [pending, setPending] = useState(false);
   const sales = useSales(range);
@@ -56,6 +57,17 @@ function SalesPage() {
     if (error) return void toast.error(errMsg(error));
     toast.success("Đã hủy đơn bán");
     setCancelling(null);
+    void invalidate();
+  };
+
+  const remove = async () => {
+    if (!deleting) return;
+    setPending(true);
+    const { error } = await supabase.rpc("delete_sale", { p_id: deleting.id });
+    setPending(false);
+    if (error) return void toast.error(errMsg(error));
+    toast.success(`Đã xóa đơn bán ${deleting.code}`);
+    setDeleting(null);
     void invalidate();
   };
 
@@ -87,6 +99,7 @@ function SalesPage() {
                 <DropdownMenuItem asChild><Link to="/sales/edit/$id" params={{ id: r.id }}><Pencil className="h-4 w-4" />Sửa đơn</Link></DropdownMenuItem>
                 <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setCancelling(r)}><Ban className="h-4 w-4" />Hủy đơn</DropdownMenuItem>
               </>}
+              <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleting(r)}><Trash2 className="h-4 w-4" />Xóa đơn</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -149,6 +162,10 @@ function SalesPage() {
       <ReasonDialog open={!!cancelling} onOpenChange={(o) => !o && setCancelling(null)} pending={pending} onConfirm={(r) => void cancel(r)}
         title={`Hủy đơn bán ${cancelling?.code ?? ""}`}
         description="Hàng sẽ được hoàn lại kho; doanh thu, giá vốn và lợi nhuận sẽ được tính lại. Đơn đã hủy vẫn được lưu trong lịch sử." />
+      <ConfirmDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)} pending={pending} destructive
+        confirmLabel="Xóa vĩnh viễn" onConfirm={() => void remove()}
+        title={`Xóa đơn bán ${deleting?.code ?? ""}?`}
+        description="Dùng khi tạo nhầm đơn. Đơn sẽ bị xóa hẳn, không còn trong lịch sử; hàng được hoàn lại kho và doanh thu, lợi nhuận được tính lại. Không thể hoàn tác." />
     </>
   );
 }
